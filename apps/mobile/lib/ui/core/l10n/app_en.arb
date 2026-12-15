@@ -620,6 +620,14 @@
   "homeBudget": "Budget this month",
   "homeBudgetLeft": "{x} left · {d} days to go",
   "homeBudgetOver": "{x} over budget",
+  "homeBudgetLeftPast": "{x} left",
+  "@homeBudgetLeftPast": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
   "homeBudgetSet": "Set a monthly budget",
   "@homeBudgetLeft": {
     "placeholders": {

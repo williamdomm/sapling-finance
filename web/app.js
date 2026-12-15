@@ -255,6 +255,16 @@ const ICON = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   arrowIn: '<path d="M17 7 7 17M7 9v8h8"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  wallet: '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  cloud: '<path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/>',
+  bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+  pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  pie: '<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.4A9 9 0 0 1 20.6 9H15z"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',
   arrowOut: '<path d="M7 17 17 7M9 7h8v8"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   send: '<path d="M12 19V5M5 12l7-7 7 7"/>',
@@ -318,10 +328,24 @@ function budgetAlerts() {
 }
 const emptyState = (ill, text) => `<div class="empty"><span class="ill">${ill}</span>${text}</div>`;
 function segHtml(id, items, cur, attr) {
-  return `<div class="seg top" id="${id}">${items.map(([k, l]) => `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  return `<div class="seg top" id="${id}">${items.map(([k, l, ic]) => `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${ic ? svg(ic, 'si') : ''}${l}</button>`).join('')}</div>`;
 }
 
 /* ================= Tab: Home ================= */
+/** Home: total budget for the month, amount left and days to go (same card as the app). */
+function budgetCard(monthExpense) {
+  const bs = live('budgets');
+  if (!bs.length) return monthExpense > 0 ? `<button class="card bcard set" data-goto="insights:budgets">${svg('target')}<b>${L('home.budgetSet')}</b><span class="chev">›</span></button>` : '';
+  const limit = bs.reduce((s, b) => s + +b.limit, 0), used = bs.reduce((s, b) => s + spent(b.categoryId, curMonth), 0);
+  const now = new Date(), [y, m] = curMonth.split('-').map(Number);
+  const daysLeft = y === now.getFullYear() && m === now.getMonth() + 1 ? new Date(y, m, 0).getDate() - now.getDate() + 1 : 0;
+  const over = used > limit;
+  return `<button class="card bcard" data-goto="insights:budgets">
+    <div class="row"><span class="muted" style="font-weight:600">${L('home.budget')}</span><b>${fmtShort(used)} / ${fmtShort(limit)}</b></div>
+    ${progress(used, limit)}
+    <small class="${over ? 'exp' : 'muted'}">${over ? L('home.budgetOver', {x: fmtShort(used - limit)}) : (daysLeft ? L('home.budgetLeft', {x: fmtShort(limit - used), d: daysLeft}) : L('home.budgetLeftPast', {x: fmtShort(limit - used)}))}</small></button>`;
+}
+
 function renderHome(v) {
   const wallets = live('wallets');
   const total = wallets.reduce((s, w) => s + walletBalance(w.id), 0);
@@ -350,6 +374,7 @@ function renderHome(v) {
     <div class="tile in"><div class="tico">${svg('arrowIn')}</div><div class="muted">${L('income')}</div><div class="v">${fmtShort(inc)}</div>${delta(pctChange(inc, prev.inc))}</div>
     <div class="tile out"><div class="tico">${svg('arrowOut')}</div><div class="muted">${L('expenses')}</div><div class="v">${fmtShort(exp)}</div>${delta(pctChange(exp, prev.exp))}</div>
   </div>
+  ${budgetCard(exp)}
   <div class="shortcuts">
     ${[['groups', '👥', L('plans.groups'), L('plans.groupsHint')],
        ['recurring', '🔁', L('plans.recurring'), S.recurring.length ? L('rec.count', {n: S.recurring.length}) : '–'],
@@ -488,7 +513,7 @@ function openMonthPicker() {
 
 /* ================= Tab: Insights (reports + budgets) ================= */
 function renderInsights(v) {
-  v.innerHTML = segHtml('insSeg', [['reports', L('ins.reports')], ['budgets', L('ins.budgets')]], insView, 'ins') + '<div id="insBody"></div>';
+  v.innerHTML = segHtml('insSeg', [['reports', L('ins.reports'), 'pie'], ['budgets', L('ins.budgets'), 'target']], insView, 'ins') + '<div id="insBody"></div>';
   $('insSeg').onclick = e => { const b = e.target.closest('[data-ins]'); if (b) { insView = b.dataset.ins; render(); } };
   if (insView === 'reports') renderReport($('insBody')); else renderBudget($('insBody'));
 }
@@ -587,65 +612,67 @@ function renderSettings(v) {
     </div>
     <label class="switch-row"><span>${L('theme.auto')}<small>${L('theme.autoHint')}</small></span><input type="checkbox" id="themeAuto" ${S.prefs.theme === 'auto' ? 'checked' : ''}></label>
   </div>
-  <div class="card">
-    <h3>${L('set.prefs')}</h3>
-    <label class="f" style="margin-top:0">${L('set.defWallet')}</label>
-    <select id="defWallet">${live('wallets').map(w => opt(w.id, defaultWalletId(), esc(w.icon) + ' ' + esc(seedName(w)))).join('')}</select>
-    <div class="hint">${L('set.defWalletHint')}</div>
-  </div>
-  <div class="card">
-    <h3>${L('set.ai')}</h3>
-    <label class="switch-row"><span>${L('set.aiOn')}</span><input type="checkbox" id="aiOn" ${S.prefs.ai !== false ? 'checked' : ''}></label>
-    <div class="ai-row"><span>${L('set.aiNano')}</span><span id="aiNano" class="muted">…</span></div>
-    <button class="btn block hidden" id="nanoDl" style="margin-top:8px">${L('set.aiDl')}</button>
-    <div class="hint">${L('set.aiHint')}</div>
-  </div>
-  <div class="card">
-    <h3>${L('set.bank')}</h3>
-    ${isNative() ? `<div class="muted" id="notifState">${L('set.checking')}</div>
-      <div class="hint">${L('set.bankHintNative')}</div>
-      <div class="actions"><button class="btn" id="openInbox">${L('set.inbox', {n: S.inbox.length})}</button><button class="btn pri" id="notifBtn">${L('set.enable')}</button></div>`
-    : `<div class="hint" style="margin-top:0">${L('set.bankHintWeb')}</div>
-      <div class="actions"><a class="btn" href="${APK_URL}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">${L('set.androidApp')}</a><button class="btn pri" id="openInbox">${L('set.inbox', {n: S.inbox.length})}</button></div>`}
-  </div>
-  <div class="card">
-    <div class="row" style="margin-bottom:4px"><h3 style="margin:0">${L('set.wallets')}</h3><button class="btn sm" id="addWallet">${L('set.addWallet')}</button></div>
-    ${live('wallets').map(w => { const b = walletBalance(w.id);
-      return `<div class="tx" data-wallet="${esc(w.id)}"><div class="ico" style="background:var(--card-2)">${esc(w.icon)}</div>
-        <div class="mid"><div class="name">${esc(seedName(w))}</div><div class="sub">${L('set.opening', {x: fmt(w.initial)})}</div></div>
-        <div class="amt ${b < 0 ? 'exp' : ''}">${fmt(b)}</div></div>`; }).join('') || `<div class="empty">${L('set.noWallets')}</div>`}
-  </div>
-  ${['expense', 'income'].map(tp => `<div class="card">
-    <div class="row"><h3 style="margin:0">${L(tp === 'expense' ? 'set.expCats' : 'set.incCats')}</h3><button class="btn sm" data-addcat="${tp}">${L('set.addCat')}</button></div>
-    <div class="catgrid" style="margin-top:10px">${live('categories').filter(c => c.type === tp).map(c =>
-      `<button data-cat="${esc(c.id)}"><span>${esc(c.icon)}</span>${esc(seedName(c))}</button>`).join('')}</div>
-  </div>`).join('')}
-  <div class="card">
-    <h3>${L('set.backup')}</h3>
-    <div class="hint" style="margin:0 0 10px">${L('set.backupHint')}</div>
-    <div class="actions" style="margin-top:0">
-      <button class="btn ${isNative() ? 'hidden' : ''}" id="exportBtn">${L('set.export')}</button>
-      <button class="btn" id="importBtn">${L('set.import')}</button>
-    </div>
+  <div class="card navlist">
+    <label class="navrow"><span class="ni">${svg('lock')}</span><span class="nt">${L('lock.title')}<small>${L('lock.sub')}</small></span><input type="checkbox" id="lockOn"></label>
+    ${[['wallets', 'wallet', L('set.wallets')], ['cats', 'grid', L('set.categories')], ['bank', 'bell', L('set.bank')], ['ai', 'spark', L('set.ai')], ['prefs', 'sliders', L('set.prefs')], ['backup', 'cloud', L('set.backup')]]
+      .map(([k, ic, t]) => `<button class="navrow" data-sec="${k}"><span class="ni">${svg(ic)}</span><span class="nt">${esc(t)}</span><span class="chev">›</span></button>`).join('')}
   </div>`;
 
   $('signIn').onclick = () => toast(L('acc.demo'));
   $('langSeg').onclick = e => { const b = e.target.closest('[data-lang]'); if (b) { S.prefs.lang = b.dataset.lang; persist(); render(); } };
   $('themeTgl').onclick = () => { S.prefs.theme = effectiveTheme() === 'dark' ? 'light' : 'dark'; persist(); applyTheme(); render(); };
   $('themeAuto').onchange = e => { S.prefs.theme = e.target.checked ? 'auto' : effectiveTheme(); persist(); applyTheme(); render(); };
-  $('defWallet').onchange = e => { S.prefs.defaultWallet = e.target.value; persist(); toast(L('set.walletSaved')); };
-  $('aiOn').onchange = e => { S.prefs.ai = e.target.checked; persist(); };
-  $('openInbox').onclick = openInbox;
-  $('addWallet').onclick = () => openWalletForm(null);
-  document.querySelectorAll('[data-addcat]').forEach(b => b.onclick = () => openCatForm(null, b.dataset.addcat));
-  $('exportBtn').onclick = exportData;
-  $('importBtn').onclick = () => $('importFile').click();
-  refreshAiStatus();
-  if (isNative()) {
-    notifStatus().then(on => {
+  $('lockOn').onchange = e => { e.target.checked = false; toast(L('lock.demo')); };
+  v.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => openSettingsSection(b.dataset.sec));
+}
+
+
+/** Settings rows open their section in a sheet, as in the app. */
+function openSettingsSection(k) {
+  const opt = (val, cur, label) => `<option value="${val}" ${val === cur ? 'selected' : ''}>${label}</option>`;
+  const close = `<div class="actions"><button class="btn" id="mCancel">${L('close')}</button></div>`;
+  const html = {
+    wallets: () => `<div class="row"><h3 style="margin:0">${L('set.wallets')}</h3><button class="btn sm" id="addWallet">${L('set.addWallet')}</button></div>
+      ${live('wallets').map(w => { const b = walletBalance(w.id);
+        return `<div class="tx" data-wallet="${esc(w.id)}"><div class="ico" style="background:var(--card-2)">${esc(w.icon)}</div>
+          <div class="mid"><div class="name">${esc(seedName(w))}</div><div class="sub">${L('set.opening', {x: fmt(w.initial)})}</div></div>
+          <div class="amt ${b < 0 ? 'exp' : ''}">${fmt(b)}</div></div>`; }).join('') || `<div class="empty">${L('set.noWallets')}</div>`}`,
+    cats: () => ['expense', 'income'].map(tp => `<div class="row" style="margin-top:${tp === 'income' ? 18 : 0}px"><h3 style="margin:0">${L(tp === 'expense' ? 'set.expCats' : 'set.incCats')}</h3><button class="btn sm" data-addcat="${tp}">${L('set.addCat')}</button></div>
+      <div class="catgrid" style="margin-top:10px">${live('categories').filter(c => c.type === tp).map(c =>
+        `<button data-cat="${esc(c.id)}"><span>${esc(c.icon)}</span>${esc(seedName(c))}</button>`).join('')}</div>`).join(''),
+    bank: () => `<h3>${L('set.bank')}</h3>${isNative() ? `<div class="muted" id="notifState">${L('set.checking')}</div>
+        <div class="hint">${L('set.bankHintNative')}</div>
+        <div class="actions"><button class="btn" id="openInbox">${L('set.inbox', {n: S.inbox.length})}</button><button class="btn pri" id="notifBtn">${L('set.enable')}</button></div>`
+      : `<div class="hint" style="margin-top:0">${L('set.bankHintWeb')}</div>
+        <div class="actions"><a class="btn" href="${APK_URL}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">${L('set.androidApp')}</a><button class="btn pri" id="openInbox">${L('set.inbox', {n: S.inbox.length})}</button></div>`}`,
+    ai: () => `<h3>${L('set.ai')}</h3>
+      <label class="switch-row"><span>${L('set.aiOn')}</span><input type="checkbox" id="aiOn" ${S.prefs.ai !== false ? 'checked' : ''}></label>
+      <div class="ai-row"><span>${L('set.aiNano')}</span><span id="aiNano" class="muted">…</span></div>
+      <button class="btn block hidden" id="nanoDl" style="margin-top:8px">${L('set.aiDl')}</button>
+      <div class="hint">${L('set.aiHint')}</div>`,
+    prefs: () => `<h3>${L('set.prefs')}</h3><label class="f" style="margin-top:0">${L('set.defWallet')}</label>
+      <select id="defWallet">${live('wallets').map(w => opt(w.id, defaultWalletId(), esc(w.icon) + ' ' + esc(seedName(w)))).join('')}</select>
+      <div class="hint">${L('set.defWalletHint')}</div>`,
+    backup: () => `<h3>${L('set.backup')}</h3><div class="hint" style="margin:0 0 10px">${L('set.backupHint')}</div>
+      <div class="actions" style="margin-top:0"><button class="btn ${isNative() ? 'hidden' : ''}" id="exportBtn">${L('set.export')}</button><button class="btn" id="importBtn">${L('set.import')}</button></div>`
+  }[k];
+  if (!html) return;
+  openModal(html() + close);
+  $('mCancel').onclick = closeModal;
+  const on = (id, ev, fn) => { if ($(id)) $(id)[ev] = fn; };
+  on('addWallet', 'onclick', () => openWalletForm(null));
+  document.querySelectorAll('#modalBody [data-addcat]').forEach(b => b.onclick = () => openCatForm(null, b.dataset.addcat));
+  on('openInbox', 'onclick', () => { closeModal(); openInbox(); });
+  on('aiOn', 'onchange', e => { S.prefs.ai = e.target.checked; persist(); });
+  on('defWallet', 'onchange', e => { S.prefs.defaultWallet = e.target.value; persist(); toast(L('set.walletSaved')); });
+  on('exportBtn', 'onclick', exportData);
+  on('importBtn', 'onclick', () => $('importFile').click());
+  if (k === 'ai') refreshAiStatus();
+  if (k === 'bank' && isNative()) {
+    notifStatus().then(st => {
       if (!$('notifState')) return;
-      $('notifState').innerHTML = L(on ? 'set.notifOn' : 'set.notifOff');
-      $('notifBtn').textContent = L(on ? 'set.settingsBtn' : 'set.enable');
+      $('notifState').innerHTML = L(st ? 'set.notifOn' : 'set.notifOff');
+      $('notifBtn').textContent = L(st ? 'set.settingsBtn' : 'set.enable');
     });
     $('notifBtn').onclick = async () => {
       if (!BankN) return toast(L('set.nativeErr'), 'err');
@@ -653,7 +680,6 @@ function renderSettings(v) {
     };
   }
 }
-
 
 function exportData() {
   const data = {app: 'personal-finance', version: 1, exportedAt: new Date().toISOString()};
@@ -722,10 +748,21 @@ function removeInbox(id) {
 }
 function inboxConfirm(id) {
   const it = S.inbox.find(i => i.id === id); if (!it) return;
-  upsert('transactions', {type: it.type, amount: it.amount, categoryId: it.categoryId, walletId: it.walletId, toWalletId: '', date: it.date, note: it.note, createdAt: stamp()}, 't');
+  const t = upsert('transactions', {type: it.type, amount: it.amount, categoryId: it.categoryId, walletId: it.walletId, toWalletId: '', date: it.date, note: it.note, createdAt: stamp()}, 't');
   removeInbox(id);
+  return t;
 }
-function draftRow(it, attr, actions) {
+/** Up to 4 category chips for a draft: its guess first, then the most used ones (same rule as the app). */
+function inboxChips(it) {
+  if (it.type === 'transfer') return '';
+  const used = {}; live('transactions').forEach(t => { if (t.type === it.type) used[t.categoryId] = (used[t.categoryId] || 0) + 1; });
+  const other = c => c.id.startsWith('c_other');
+  const cats = live('categories').filter(c => c.type === it.type).sort((a, b) => (used[b.id] || 0) - (used[a.id] || 0));
+  const out = [catOf(it.categoryId), ...cats.filter(c => c.id !== it.categoryId && !other(c)), ...cats.filter(c => c.id !== it.categoryId && other(c))]
+    .filter(c => c.id).slice(0, 4);
+  return `<div class="ib-chips">${out.map(c => `<button class="qchip ${c.id === it.categoryId ? 'on' : ''}" data-ibx="cat" data-ibcat="${esc(c.id)}">${esc(c.icon)} ${esc(seedName(c))}</button>`).join('')}</div>`;
+}
+function draftRow(it, attr, actions, extra = '') {
   const c = it.type === 'transfer' ? {icon: '🔁', color: '#3b82f6', name: L('transfer')} : catOf(it.categoryId);
   const where = it.type === 'transfer' ? walletName(it.walletId) + ' → ' + walletName(it.toWalletId) : walletName(it.walletId);
   const catLabel = it.type === 'transfer' || it.categoryId ? c.name : L('q.chooseCat');
@@ -733,12 +770,22 @@ function draftRow(it, attr, actions) {
     <div class="tx" style="cursor:default"><div class="ico" style="background:${safeColor(c.color)}1f">${esc(c.icon)}</div>
       <div class="mid"><div class="name">${esc(it.note || c.name)}</div><div class="sub">${esc(catLabel)} · ${esc(where)} · ${fmtDate(it.date)}</div></div>
       <div class="amt ${it.type === 'income' ? 'inc' : it.type === 'transfer' ? 'tr' : ''}">${it.type === 'income' ? '+' : it.type === 'transfer' ? '' : '−'}${fmt(it.amount)}</div></div>
-    <div class="ib-act">${actions}</div></div>`;
+    ${extra}<div class="ib-act">${actions}</div></div>`;
 }
 function openInbox() {
+  const back = it => { S.inbox.unshift(it); S.inboxSeen = S.inboxSeen.filter(x => x !== it.id); };
+  const add = (it, categoryId) => {
+    if (categoryId) it.categoryId = categoryId;
+    const t = inboxConfirm(it.id);
+    persist(); draw(); render();
+    toast(L('tx.added'), null, {label: L('undo'), fn: () => { if (t) softDelete('transactions', t.id); back(it); persist(); render(); if (modalOpen() && $('ibList')) draw(); }});
+  };
+  const skip = it => { removeInbox(it.id); persist(); draw(); render();
+    toast(L('ib.skipped'), null, {label: L('undo'), fn: () => { back(it); persist(); render(); if (modalOpen() && $('ibList')) draw(); }}); };
   const draw = () => {
     $('ibList').innerHTML = S.inbox.length ? S.inbox.map(it => draftRow(it, `data-ib="${esc(it.id)}"`,
-      `<button class="btn sm" data-ibx="skip">${L('skip')}</button><button class="btn sm" data-ibx="edit">${L('edit')}</button><button class="btn sm pri" data-ibx="add">${L('add')}</button>`)).join('')
+      `<button class="btn sm" data-ibx="skip">${L('skip')}</button><button class="btn sm" data-ibx="edit">${L('edit')}</button><button class="btn sm pri" data-ibx="add">${L('add')}</button>`,
+      inboxChips(it))).join('')
       : emptyState('📭', L('ib.empty'));
     $('ibAll').classList.toggle('hidden', S.inbox.length < 2);
   };
@@ -760,10 +807,26 @@ function openInbox() {
   $('ibList').onclick = e => {
     const b = e.target.closest('[data-ibx]'); if (!b) return;
     const id = b.closest('[data-ib]').dataset.ib, it = S.inbox.find(i => i.id === id); if (!it) return;
-    if (b.dataset.ibx === 'skip') { removeInbox(id); persist(); draw(); render(); }
-    else if (b.dataset.ibx === 'add') { inboxConfirm(id); persist(); draw(); render(); setSyncUI(); scheduleSync(); toast(L('tx.added')); }
+    if (b.dataset.ibx === 'skip') skip(it);
+    else if (b.dataset.ibx === 'add') add(it);
+    else if (b.dataset.ibx === 'cat') add(it, b.dataset.ibcat);
     else openTxForm(null, null, it);
   };
+  // Swipe a draft right to add it, left to skip it (as in the app).
+  let sx = 0, sy = 0, row = null;
+  $('ibList').addEventListener('pointerdown', e => { row = e.target.closest('[data-ib]'); sx = e.clientX; sy = e.clientY; });
+  $('ibList').addEventListener('pointermove', e => {
+    if (!row) return; const dx = e.clientX - sx;
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(e.clientY - sy)) { row.style.transform = `translateX(${dx}px)`; row.style.opacity = 1 - Math.min(.6, Math.abs(dx) / 300); }
+  });
+  const end = e => {
+    if (!row) return; const r = row, dx = e.clientX - sx; row = null;
+    r.style.transform = ''; r.style.opacity = '';
+    if (Math.abs(dx) < 90) return;
+    const it = S.inbox.find(i => i.id === r.dataset.ib); if (it) dx > 0 ? add(it) : skip(it);
+  };
+  $('ibList').addEventListener('pointerup', end);
+  $('ibList').addEventListener('pointercancel', () => { if (row) { row.style.transform = ''; row.style.opacity = ''; row = null; } });
 }
 
 /* Android app: bank notifications + on-device AI */
@@ -897,8 +960,8 @@ function topCategories(limit = 8) {
 /** Switch between "Quick" (type / say / one tap) and "Manual" (the full form) at the top of the add sheet. */
 function modeSeg(cur) {
   return `<div class="seg qmode" id="qMode">
-    <button type="button" data-qm="quick" class="${cur === 'quick' ? 'on' : ''}">⚡ ${L('q.modeQuick')}</button>
-    <button type="button" data-qm="manual" class="${cur === 'manual' ? 'on' : ''}">✏️ ${L('q.modeManual')}</button></div>`;
+    <button type="button" data-qm="quick" class="${cur === 'quick' ? 'on' : ''}">${svg('bolt', 'si')}${L('q.modeQuick')}</button>
+    <button type="button" data-qm="manual" class="${cur === 'manual' ? 'on' : ''}">${svg('pencil', 'si')}${L('q.modeManual')}</button></div>`;
 }
 function bindModeSeg() {
   $('qMode').onclick = e => {

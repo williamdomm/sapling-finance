@@ -203,16 +203,16 @@ main { padding: 6px 16px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom))
 .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--pri-soft); color: var(--pri); }
 .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 0 10px; font-weight: 600; font-size: 14.5px; }
 /* On/off switches */
-.switch-row input[type=checkbox] {
+.switch-row input[type=checkbox], .navrow input[type=checkbox] {
   appearance: none; -webkit-appearance: none; flex: none; width: 50px; height: 30px; border-radius: 999px; margin: 0; padding: 0;
   background: var(--line); position: relative; cursor: pointer; transition: background .2s; border: 0;
 }
-.switch-row input[type=checkbox]::after {
+.switch-row input[type=checkbox]::after, .navrow input[type=checkbox]::after {
   content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff;
   box-shadow: 0 2px 6px rgba(15, 23, 42, .25); transition: transform .22s cubic-bezier(.2, .8, .2, 1);
 }
-.switch-row input[type=checkbox]:checked { background: var(--pri); }
-.switch-row input[type=checkbox]:checked::after { transform: translateX(20px); }
+.switch-row input[type=checkbox]:checked, .navrow input[type=checkbox]:checked { background: var(--pri); }
+.switch-row input[type=checkbox]:checked::after, .navrow input[type=checkbox]:checked::after { transform: translateX(20px); }
 .switch-row small { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 
 /* Light / dark toggle with sun and moon */
@@ -417,3 +417,33 @@ input.money { font-size: 30px; font-weight: 800; text-align: center; letter-spac
 .shortcuts .ico { width: 40px; height: 40px; border-radius: 13px; background: var(--pri-soft); display: grid; place-items: center; font-size: 20px; margin-bottom: 4px; }
 .shortcuts b { font-size: 13px; }
 .shortcuts small { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* Settings: one list; each row opens its section in a sheet (as in the app) */
+.card.navlist { padding: 4px 0; }
+.navrow { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.navrow + .navrow { border-top: 1px solid var(--line); }
+.navrow .ni { color: var(--pri); display: grid; place-items: center; }
+.navrow .ni svg { width: 22px; height: 22px; }
+.navrow .nt { flex: 1; font-weight: 600; font-size: 15px; }
+.navrow .nt small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.navrow .chev { color: var(--muted); font-size: 22px; line-height: 1; }
+.navrow:active { background: var(--card-2); }
+
+/* Home budget card */
+.card.bcard { display: block; width: 100%; text-align: left; border: 0; font: inherit; color: var(--text); padding: 14px; cursor: pointer; }
+.card.bcard .bar { margin: 8px 0 6px; }
+.card.bcard small { font-size: 12.5px; font-weight: 600; }
+.card.bcard small.exp { color: var(--exp); }
+.card.bcard.set { display: flex; align-items: center; gap: 10px; }
+.card.bcard.set svg { width: 22px; height: 22px; color: var(--pri); fill: none; stroke: currentColor; stroke-width: 2; }
+.card.bcard.set b { flex: 1; }
+.card.bcard .chev { color: var(--muted); font-size: 22px; }
+
+/* Small icons in segmented controls (Quick / Manual, Reports / Budgets) */
+.seg button svg.si { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; stroke-width: 2.2; }
+
+/* Inbox: one-tap category chips; rows follow the finger when swiped */
+.ib-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.ib-chips .qchip { flex: none; padding: 6px 10px; font-size: 13px; }
+.ib-chips .qchip.on { border-color: var(--pri); background: var(--pri-soft); color: var(--pri); }
+#ibList .ib { touch-action: pan-y; transition: transform .18s, opacity .18s; }

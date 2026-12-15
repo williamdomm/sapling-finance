@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an idea for Sapling
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the problem or the everyday task, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How could Sapling help? Mock-ups and examples from other apps are welcome.

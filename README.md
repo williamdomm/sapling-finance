@@ -4,9 +4,16 @@
 
 [![Live demo](https://img.shields.io/badge/▶_live_demo-open-0f766e)](https://williamdomm.github.io/sapling-finance/) [![Download APK](https://img.shields.io/github/v/release/williamdomm/sapling-finance?label=Android%20APK&color=064e3b)](https://github.com/williamdomm/sapling-finance/releases/latest/download/personal-finance.apk) ![Offline first](https://img.shields.io/badge/offline-first-0f766e) ![Flutter](https://img.shields.io/badge/app-Flutter-02569B) ![Firebase](https://img.shields.io/badge/backend-Firebase-FFCA28) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-**Sapling** is a mobile personal-finance app that **works 100% offline, no account needed**. Your savings goals grow like plants, from seed to bloom. Sign in with Google when you want a cloud backup and sync across your devices.
+**Sapling** is a free, open-source **expense tracker and budget app** for Android that **works 100% offline, no account needed**. It turns your **bank notifications into transactions**, understands quick notes like “lunch 65k cash yesterday” (English or Vietnamese), and lets your **savings goals grow like plants**, from seed to bloom. Sign in with Google only when you want a cloud backup, sync across devices or **split bills with friends**.
 
-The Android app (v2) is written in **Flutter** (iOS later) with a **Firebase** backend. The original web app (v1) lives on as the live demo.
+Built with **Flutter** and **Firebase**, made for Vietnam (VND, Vietnamese banks and e-wallets), useful anywhere.
+
+**Why Sapling?**
+
+- 🔒 **Private by default** – your data lives in SQLite on your phone; no ads, no tracking, no sign-up wall.
+- ⚡ **Fast capture** – bank alerts become drafts you confirm with one tap; quick add in plain language or by voice.
+- 🌱 **Motivating** – budgets with a clear “left this month”, savings goals that grow a plant, debts and recurring bills in one place.
+- 🤝 **Social when you need it** – groups and split bills with a settle-up plan, live for every member.
 
 ### ▶ Try it
 
@@ -41,33 +48,43 @@ The Android app (v2) is written in **Flutter** (iOS later) with a **Firebase** b
 
 ## Features
 
+### Track
 - **Expenses, income and transfers** across categories and multiple wallets (cash, bank, e-wallets…)
-- **Monthly calendar** with daily income/expense totals; tap a day to see its transactions
-- **Reports**: spending by category (doughnut chart) and a 6-month income vs. expenses chart
-- **Budgets**: monthly limits per category, with warnings at 80% and when you go over
-- **Fully offline, no account needed**: data is stored on the device (SQLite)
-- **Optional Google sign-in**: back up to the cloud and sync across devices automatically; the data already on the phone joins your account. When signing out you choose to keep the data on the phone or remove it
-- **Recurring transactions**: rent, internet, salary… repeat weekly / monthly / yearly; when due they wait in the inbox for one-tap confirmation, or are added automatically
-- **Debts**: who owes you and whom you owe, with due dates and partial repayments
-- **Savings goals that grow**: each goal is a potted plant (one of ten species) that sprouts, grows and blooms as you get closer to the target; add money in one tap and see how much to save per month
-- **Groups & split bills** (signed-in users): create a group, invite friends with a code, add shared expenses split equally / by shares / exact amounts, see who owes whom with a suggested settle-up plan, record payments – live for every member
-- **Bank inbox**: balance-change messages from your bank become draft transactions you confirm with one tap
-  - **Android app** reads bank / e-wallet notifications automatically (even when closed)
-  - Or paste a bank SMS into the inbox
-  - Category is guessed from the description and learns from your past choices
-- **Quick add in plain language**: type or say “hôm qua phở 45k tiền mặt, cafe 30k” → two transactions
+- **Home at a glance**: total balance on a black card, income / expenses vs. last month, this month's budget with what is left and the days to go, shortcuts to Groups, Recurring, Debts and Savings
+- **Monthly calendar** with daily income / expense totals; tap a day to see its transactions
+- **Reports**: spending by category (doughnut chart) and a 6-month income vs. expenses chart; income, expenses and net carry ↙ ↗ arrows
+- **Budgets**: monthly limits per category, with warnings at 80 % and when you go over
+
+### Capture fast
+- **Bank inbox**: balance-change messages from your bank become draft transactions
+  - **Android app** reads bank / e-wallet notifications automatically (even when closed), or paste a bank SMS
+  - Tap a category chip to add a draft in one tap, or swipe right to add and left to skip
+  - The category is guessed from the description and learns from your past choices
+- **Quick add in plain language**: type or say “lunch 65k, grab 30k yesterday” (or “hôm qua phở 45k tiền mặt”) → two transactions
   - Offline rule-based parser for everyday notes (amounts like 45k / 1tr2 / 2 triệu, dates, wallets, categories)
-  - Longer sentences: **Gemini Nano** on-device (Android app, supported phones) or **Gemini** online (signed-in users)
-- **Add sheet with Quick / Manual modes** (remembers your choice; text you typed carries over to the form)
-  - Quick: plain-language input, one-tap repeat of your frequent transactions (with Undo), category shortcuts
-  - Voice input with the phone's speech recognizer
-- **One add button**: the square + in the bottom bar; tap to add, hold to speak. Undo after every save, edit or delete; swipe a transaction left to delete
-- **Native-feeling gestures**: edge-swipe back closes the open sheet, then returns Home, then leaves the app; drag sheets down to close them
+  - Longer sentences: **Gemini Nano** on-device (supported phones) or **Gemini** online (signed-in users)
+- **One add button**: the square + in the bottom bar; tap to add, hold to speak. Quick / Manual switch in place and keep what you typed
+- **Undo everywhere**: toasts you can undo sit at the bottom (thumb reach), plain notices at the top; swipe a transaction left to delete
+
+### Plan
+- **Recurring transactions**: rent, internet, salary… weekly / monthly / yearly; when due they are added automatically or wait in the inbox for one-tap confirmation
+- **Debts**: who owes you and whom you owe, with due dates, partial repayments and overdue warnings
+- **Savings goals that grow**: each goal is a potted plant (one of ten species) that sprouts, grows and blooms as you get closer to the target; add money in one tap and see how much to save per month
+
+### Share
+- **Groups & split bills** (signed-in users): create a group, invite friends with a code, split equally / by shares / exact amounts, see who owes whom with a suggested settle-up plan, record payments – live for every member
+
+### Your data
+- **Fully offline, no account needed**: data is stored on the device (SQLite)
+- **Optional Google sign-in**: automatic cloud backup and sync across devices; guest data joins your account; on sign-out you choose to keep the data on the phone or remove it
 - **App lock** (optional): fingerprint, face or the phone's PIN when opening the app
-- **English / Vietnamese** interface (default follows the phone's language)
-- **Light / dark theme**: sun / moon switch, plus “switch automatically by time” (dark 6 pm–6 am, on by default)
-- **Default wallet** setting (Bank by default)
 - **Manual backup**: export and import a JSON file
+
+### Feel
+- **Native-feeling gestures**: edge-swipe back closes the open sheet, then returns Home, then leaves the app; drag sheets down to close them
+- **English / Vietnamese** interface (follows the phone's language)
+- **Light / dark theme**: sun / moon switch, plus “switch automatically by time” (dark 6 pm–6 am)
+- **Default wallet** setting (Bank by default)
 
 ## Architecture
 
@@ -79,8 +96,8 @@ flowchart LR
   bank["🏦 Bank / e-wallet apps"]
 
   subgraph phone["📱 Android app – Flutter (apps/mobile)"]
-    ui["UI · MVVM<br/>Home · Activity · Insights · Settings · Groups"]
-    repo["Repositories<br/>ledger · sync · groups · inbox"]
+    ui["UI · MVVM<br/>Home · Activity · Insights · Settings<br/>Groups · Recurring · Debts · Goals"]
+    repo["Repositories<br/>ledger · sync · groups · inbox · settings"]
     db[("SQLite (drift)<br/>source of truth, offline")]
     parser["vn_finance_parser<br/>bank messages · quick add"]
     nano["Gemini Nano<br/>on-device AI"]
@@ -135,11 +152,11 @@ lib/ui/<feature>/      lib/ui/<feature>/view_models   lib/data/repositories   li
 
 | Layer | Contents |
 |---|---|
-| `ui/` | Features: `home`, `activity`, `insights`, `settings`, `groups`, `inbox`, `add_transaction`; shared theme (design tokens), strings (`l10n/app_{en,vi}.arb`) and widgets in `ui/core`. |
-| `domain/` | Models and pure logic: `parse_quick_add` (offline → Gemini Nano → online), `group_balances` (net balances and a minimal settle-up plan, same rules as the backend). |
-| `data/repositories` | `LedgerRepository` (transactions, wallets, categories, budgets; dirty flags, merge), `SyncRepository` (Firestore push/pull, guest mode, sign-in / sign-out), `AuthRepository`, `GroupsRepository`, `InboxRepository`, `SettingsRepository`. |
-| `data/services` | drift database, Firestore, Cloud Functions (`ai`, `groups`), notification inbox, speech. |
-| `config/`, `routing/` | Provider wiring; go_router with four tabs (Home, Activity, Insights, Settings) plus `/groups`. |
+| `ui/` | Features: `home`, `activity`, `insights`, `settings`, `groups`, `plans` (recurring, debts, savings goals with the growing plant), `inbox`, `add_transaction`, `shell` (bottom bar, page header, app lock); shared theme (design tokens), strings (`l10n/app_{en,vi}.arb`) and widgets (toasts, sheets) in `ui/core`. |
+| `domain/` | Models and pure logic: records and the in-memory `Ledger`, `plans` (recurring occurrences, debt balances, goal progress), `parse_quick_add` (offline → Gemini Nano → online), `group_balances` (net balances and a minimal settle-up plan, same rules as the backend). |
+| `data/repositories` | `LedgerRepository` (transactions, wallets, categories, budgets and plans; dirty flags, merge), `SyncRepository` (automatic Firestore push/pull per table with retry, guest mode, sign-in / sign-out), `AuthRepository`, `GroupsRepository`, `InboxRepository` (bank drafts and due recurring transactions), `SettingsRepository`. |
+| `data/services` | drift database (SQLite), Firestore, Cloud Functions (`ai`, `groups`), notification inbox, speech, device auth (`local_auth` for the app lock). |
+| `config/`, `routing/` | Provider wiring; go_router with four tabs (Home, Activity, Insights, Settings) plus `/recurring`, `/debts`, `/goals`, `/groups` and `/groups/:id`, pushed above the tabs. |
 
 Platform code lives only in the plugin packages: `bank_notifications` (Kotlin `NotificationListenerService`, queue survives the app being closed) and `on_device_ai` (ML Kit GenAI Prompt API). `vn_finance_parser` is pure Dart with its own tests.
 

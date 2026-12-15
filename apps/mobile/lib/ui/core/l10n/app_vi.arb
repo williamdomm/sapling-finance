@@ -313,6 +313,7 @@
   "homeBudget": "Ngân sách tháng này",
   "homeBudgetLeft": "Còn {x} · {d} ngày nữa",
   "homeBudgetOver": "Vượt {x}",
+  "homeBudgetLeftPast": "Còn {x}",
   "homeBudgetSet": "Đặt ngân sách tháng",
   "setCategories": "Danh mục",
   "syncedAgo": "Đã đồng bộ {when}",
