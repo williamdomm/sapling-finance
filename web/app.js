@@ -255,6 +255,16 @@ const ICON = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   arrowIn: '<path d="M17 7 7 17M7 9v8h8"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  wallet: '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  cloud: '<path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/>',
+  bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+  pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  pie: '<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.4A9 9 0 0 1 20.6 9H15z"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',
   arrowOut: '<path d="M7 17 17 7M9 7h8v8"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   send: '<path d="M12 19V5M5 12l7-7 7 7"/>',
@@ -587,65 +597,67 @@ function renderSettings(v) {
     </div>
     <label class="switch-row"><span>${L('theme.auto')}<small>${L('theme.autoHint')}</small></span><input type="checkbox" id="themeAuto" ${S.prefs.theme === 'auto' ? 'checked' : ''}></label>
   </div>
-  <div class="card">
-    <h3>${L('set.prefs')}</h3>
-    <label class="f" style="margin-top:0">${L('set.defWallet')}</label>
-    <select id="defWallet">${live('wallets').map(w => opt(w.id, defaultWalletId(), esc(w.icon) + ' ' + esc(seedName(w)))).join('')}</select>
-    <div class="hint">${L('set.defWalletHint')}</div>
-  </div>
-  <div class="card">
-    <h3>${L('set.ai')}</h3>
-    <label class="switch-row"><span>${L('set.aiOn')}</span><input type="checkbox" id="aiOn" ${S.prefs.ai !== false ? 'checked' : ''}></label>
-    <div class="ai-row"><span>${L('set.aiNano')}</span><span id="aiNano" class="muted">…</span></div>
-    <button class="btn block hidden" id="nanoDl" style="margin-top:8px">${L('set.aiDl')}</button>
-    <div class="hint">${L('set.aiHint')}</div>
-  </div>
-  <div class="card">
-    <h3>${L('set.bank')}</h3>
-    ${isNative() ? `<div class="muted" id="notifState">${L('set.checking')}</div>
-      <div class="hint">${L('set.bankHintNative')}</div>
-      <div class="actions"><button class="btn" id="openInbox">${L('set.inbox', {n: S.inbox.length})}</button><button class="btn pri" id="notifBtn">${L('set.enable')}</button></div>`
-    : `<div class="hint" style="margin-top:0">${L('set.bankHintWeb')}</div>
-      <div class="actions"><a class="btn" href="${APK_URL}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">${L('set.androidApp')}</a><button class="btn pri" id="openInbox">${L('set.inbox', {n: S.inbox.length})}</button></div>`}
-  </div>
-  <div class="card">
-    <div class="row" style="margin-bottom:4px"><h3 style="margin:0">${L('set.wallets')}</h3><button class="btn sm" id="addWallet">${L('set.addWallet')}</button></div>
-    ${live('wallets').map(w => { const b = walletBalance(w.id);
-      return `<div class="tx" data-wallet="${esc(w.id)}"><div class="ico" style="background:var(--card-2)">${esc(w.icon)}</div>
-        <div class="mid"><div class="name">${esc(seedName(w))}</div><div class="sub">${L('set.opening', {x: fmt(w.initial)})}</div></div>
-        <div class="amt ${b < 0 ? 'exp' : ''}">${fmt(b)}</div></div>`; }).join('') || `<div class="empty">${L('set.noWallets')}</div>`}
-  </div>
-  ${['expense', 'income'].map(tp => `<div class="card">
-    <div class="row"><h3 style="margin:0">${L(tp === 'expense' ? 'set.expCats' : 'set.incCats')}</h3><button class="btn sm" data-addcat="${tp}">${L('set.addCat')}</button></div>
-    <div class="catgrid" style="margin-top:10px">${live('categories').filter(c => c.type === tp).map(c =>
-      `<button data-cat="${esc(c.id)}"><span>${esc(c.icon)}</span>${esc(seedName(c))}</button>`).join('')}</div>
-  </div>`).join('')}
-  <div class="card">
-    <h3>${L('set.backup')}</h3>
-    <div class="hint" style="margin:0 0 10px">${L('set.backupHint')}</div>
-    <div class="actions" style="margin-top:0">
-      <button class="btn ${isNative() ? 'hidden' : ''}" id="exportBtn">${L('set.export')}</button>
-      <button class="btn" id="importBtn">${L('set.import')}</button>
-    </div>
+  <div class="card navlist">
+    <label class="navrow"><span class="ni">${svg('lock')}</span><span class="nt">${L('lock.title')}<small>${L('lock.sub')}</small></span><input type="checkbox" id="lockOn"></label>
+    ${[['wallets', 'wallet', L('set.wallets')], ['cats', 'grid', L('set.categories')], ['bank', 'bell', L('set.bank')], ['ai', 'spark', L('set.ai')], ['prefs', 'sliders', L('set.prefs')], ['backup', 'cloud', L('set.backup')]]
+      .map(([k, ic, t]) => `<button class="navrow" data-sec="${k}"><span class="ni">${svg(ic)}</span><span class="nt">${esc(t)}</span><span class="chev">›</span></button>`).join('')}
   </div>`;
 
   $('signIn').onclick = () => toast(L('acc.demo'));
   $('langSeg').onclick = e => { const b = e.target.closest('[data-lang]'); if (b) { S.prefs.lang = b.dataset.lang; persist(); render(); } };
   $('themeTgl').onclick = () => { S.prefs.theme = effectiveTheme() === 'dark' ? 'light' : 'dark'; persist(); applyTheme(); render(); };
   $('themeAuto').onchange = e => { S.prefs.theme = e.target.checked ? 'auto' : effectiveTheme(); persist(); applyTheme(); render(); };
-  $('defWallet').onchange = e => { S.prefs.defaultWallet = e.target.value; persist(); toast(L('set.walletSaved')); };
-  $('aiOn').onchange = e => { S.prefs.ai = e.target.checked; persist(); };
-  $('openInbox').onclick = openInbox;
-  $('addWallet').onclick = () => openWalletForm(null);
-  document.querySelectorAll('[data-addcat]').forEach(b => b.onclick = () => openCatForm(null, b.dataset.addcat));
-  $('exportBtn').onclick = exportData;
-  $('importBtn').onclick = () => $('importFile').click();
-  refreshAiStatus();
-  if (isNative()) {
-    notifStatus().then(on => {
+  $('lockOn').onchange = e => { e.target.checked = false; toast(L('lock.demo')); };
+  v.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => openSettingsSection(b.dataset.sec));
+}
+
+
+/** Settings rows open their section in a sheet, as in the app. */
+function openSettingsSection(k) {
+  const opt = (val, cur, label) => `<option value="${val}" ${val === cur ? 'selected' : ''}>${label}</option>`;
+  const close = `<div class="actions"><button class="btn" id="mCancel">${L('close')}</button></div>`;
+  const html = {
+    wallets: () => `<div class="row"><h3 style="margin:0">${L('set.wallets')}</h3><button class="btn sm" id="addWallet">${L('set.addWallet')}</button></div>
+      ${live('wallets').map(w => { const b = walletBalance(w.id);
+        return `<div class="tx" data-wallet="${esc(w.id)}"><div class="ico" style="background:var(--card-2)">${esc(w.icon)}</div>
+          <div class="mid"><div class="name">${esc(seedName(w))}</div><div class="sub">${L('set.opening', {x: fmt(w.initial)})}</div></div>
+          <div class="amt ${b < 0 ? 'exp' : ''}">${fmt(b)}</div></div>`; }).join('') || `<div class="empty">${L('set.noWallets')}</div>`}`,
+    cats: () => ['expense', 'income'].map(tp => `<div class="row" style="margin-top:${tp === 'income' ? 18 : 0}px"><h3 style="margin:0">${L(tp === 'expense' ? 'set.expCats' : 'set.incCats')}</h3><button class="btn sm" data-addcat="${tp}">${L('set.addCat')}</button></div>
+      <div class="catgrid" style="margin-top:10px">${live('categories').filter(c => c.type === tp).map(c =>
+        `<button data-cat="${esc(c.id)}"><span>${esc(c.icon)}</span>${esc(seedName(c))}</button>`).join('')}</div>`).join(''),
+    bank: () => `<h3>${L('set.bank')}</h3>${isNative() ? `<div class="muted" id="notifState">${L('set.checking')}</div>
+        <div class="hint">${L('set.bankHintNative')}</div>
+        <div class="actions"><button class="btn" id="openInbox">${L('set.inbox', {n: S.inbox.length})}</button><button class="btn pri" id="notifBtn">${L('set.enable')}</button></div>`
+      : `<div class="hint" style="margin-top:0">${L('set.bankHintWeb')}</div>
+        <div class="actions"><a class="btn" href="${APK_URL}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">${L('set.androidApp')}</a><button class="btn pri" id="openInbox">${L('set.inbox', {n: S.inbox.length})}</button></div>`}`,
+    ai: () => `<h3>${L('set.ai')}</h3>
+      <label class="switch-row"><span>${L('set.aiOn')}</span><input type="checkbox" id="aiOn" ${S.prefs.ai !== false ? 'checked' : ''}></label>
+      <div class="ai-row"><span>${L('set.aiNano')}</span><span id="aiNano" class="muted">…</span></div>
+      <button class="btn block hidden" id="nanoDl" style="margin-top:8px">${L('set.aiDl')}</button>
+      <div class="hint">${L('set.aiHint')}</div>`,
+    prefs: () => `<h3>${L('set.prefs')}</h3><label class="f" style="margin-top:0">${L('set.defWallet')}</label>
+      <select id="defWallet">${live('wallets').map(w => opt(w.id, defaultWalletId(), esc(w.icon) + ' ' + esc(seedName(w)))).join('')}</select>
+      <div class="hint">${L('set.defWalletHint')}</div>`,
+    backup: () => `<h3>${L('set.backup')}</h3><div class="hint" style="margin:0 0 10px">${L('set.backupHint')}</div>
+      <div class="actions" style="margin-top:0"><button class="btn ${isNative() ? 'hidden' : ''}" id="exportBtn">${L('set.export')}</button><button class="btn" id="importBtn">${L('set.import')}</button></div>`
+  }[k];
+  if (!html) return;
+  openModal(html() + close);
+  $('mCancel').onclick = closeModal;
+  const on = (id, ev, fn) => { if ($(id)) $(id)[ev] = fn; };
+  on('addWallet', 'onclick', () => openWalletForm(null));
+  document.querySelectorAll('#modalBody [data-addcat]').forEach(b => b.onclick = () => openCatForm(null, b.dataset.addcat));
+  on('openInbox', 'onclick', () => { closeModal(); openInbox(); });
+  on('aiOn', 'onchange', e => { S.prefs.ai = e.target.checked; persist(); });
+  on('defWallet', 'onchange', e => { S.prefs.defaultWallet = e.target.value; persist(); toast(L('set.walletSaved')); });
+  on('exportBtn', 'onclick', exportData);
+  on('importBtn', 'onclick', () => $('importFile').click());
+  if (k === 'ai') refreshAiStatus();
+  if (k === 'bank' && isNative()) {
+    notifStatus().then(st => {
       if (!$('notifState')) return;
-      $('notifState').innerHTML = L(on ? 'set.notifOn' : 'set.notifOff');
-      $('notifBtn').textContent = L(on ? 'set.settingsBtn' : 'set.enable');
+      $('notifState').innerHTML = L(st ? 'set.notifOn' : 'set.notifOff');
+      $('notifBtn').textContent = L(st ? 'set.settingsBtn' : 'set.enable');
     });
     $('notifBtn').onclick = async () => {
       if (!BankN) return toast(L('set.nativeErr'), 'err');
@@ -653,7 +665,6 @@ function renderSettings(v) {
     };
   }
 }
-
 
 function exportData() {
   const data = {app: 'personal-finance', version: 1, exportedAt: new Date().toISOString()};
