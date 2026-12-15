@@ -79,8 +79,8 @@ flowchart LR
   bank["🏦 Bank / e-wallet apps"]
 
   subgraph phone["📱 Android app – Flutter (apps/mobile)"]
-    ui["UI · MVVM<br/>Home · Activity · Insights · Settings · Groups"]
-    repo["Repositories<br/>ledger · sync · groups · inbox"]
+    ui["UI · MVVM<br/>Home · Activity · Insights · Settings<br/>Groups · Recurring · Debts · Goals"]
+    repo["Repositories<br/>ledger · sync · groups · inbox · settings"]
     db[("SQLite (drift)<br/>source of truth, offline")]
     parser["vn_finance_parser<br/>bank messages · quick add"]
     nano["Gemini Nano<br/>on-device AI"]
@@ -135,11 +135,11 @@ lib/ui/<feature>/      lib/ui/<feature>/view_models   lib/data/repositories   li
 
 | Layer | Contents |
 |---|---|
-| `ui/` | Features: `home`, `activity`, `insights`, `settings`, `groups`, `inbox`, `add_transaction`; shared theme (design tokens), strings (`l10n/app_{en,vi}.arb`) and widgets in `ui/core`. |
-| `domain/` | Models and pure logic: `parse_quick_add` (offline → Gemini Nano → online), `group_balances` (net balances and a minimal settle-up plan, same rules as the backend). |
-| `data/repositories` | `LedgerRepository` (transactions, wallets, categories, budgets; dirty flags, merge), `SyncRepository` (Firestore push/pull, guest mode, sign-in / sign-out), `AuthRepository`, `GroupsRepository`, `InboxRepository`, `SettingsRepository`. |
-| `data/services` | drift database, Firestore, Cloud Functions (`ai`, `groups`), notification inbox, speech. |
-| `config/`, `routing/` | Provider wiring; go_router with four tabs (Home, Activity, Insights, Settings) plus `/groups`. |
+| `ui/` | Features: `home`, `activity`, `insights`, `settings`, `groups`, `plans` (recurring, debts, savings goals with the growing plant), `inbox`, `add_transaction`, `shell` (bottom bar, page header, app lock); shared theme (design tokens), strings (`l10n/app_{en,vi}.arb`) and widgets (toasts, sheets) in `ui/core`. |
+| `domain/` | Models and pure logic: records and the in-memory `Ledger`, `plans` (recurring occurrences, debt balances, goal progress), `parse_quick_add` (offline → Gemini Nano → online), `group_balances` (net balances and a minimal settle-up plan, same rules as the backend). |
+| `data/repositories` | `LedgerRepository` (transactions, wallets, categories, budgets and plans; dirty flags, merge), `SyncRepository` (automatic Firestore push/pull per table with retry, guest mode, sign-in / sign-out), `AuthRepository`, `GroupsRepository`, `InboxRepository` (bank drafts and due recurring transactions), `SettingsRepository`. |
+| `data/services` | drift database (SQLite), Firestore, Cloud Functions (`ai`, `groups`), notification inbox, speech, device auth (`local_auth` for the app lock). |
+| `config/`, `routing/` | Provider wiring; go_router with four tabs (Home, Activity, Insights, Settings) plus `/recurring`, `/debts`, `/goals`, `/groups` and `/groups/:id`, pushed above the tabs. |
 
 Platform code lives only in the plugin packages: `bank_notifications` (Kotlin `NotificationListenerService`, queue survives the app being closed) and `on_device_ai` (ML Kit GenAI Prompt API). `vn_finance_parser` is pure Dart with its own tests.
 
