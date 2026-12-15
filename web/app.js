@@ -332,6 +332,20 @@ function segHtml(id, items, cur, attr) {
 }
 
 /* ================= Tab: Home ================= */
+/** Home: total budget for the month, amount left and days to go (same card as the app). */
+function budgetCard(monthExpense) {
+  const bs = live('budgets');
+  if (!bs.length) return monthExpense > 0 ? `<button class="card bcard set" data-goto="insights:budgets">${svg('target')}<b>${L('home.budgetSet')}</b><span class="chev">›</span></button>` : '';
+  const limit = bs.reduce((s, b) => s + +b.limit, 0), used = bs.reduce((s, b) => s + spent(b.categoryId, curMonth), 0);
+  const now = new Date(), [y, m] = curMonth.split('-').map(Number);
+  const daysLeft = y === now.getFullYear() && m === now.getMonth() + 1 ? new Date(y, m, 0).getDate() - now.getDate() + 1 : 0;
+  const over = used > limit;
+  return `<button class="card bcard" data-goto="insights:budgets">
+    <div class="row"><span class="muted" style="font-weight:600">${L('home.budget')}</span><b>${fmtShort(used)} / ${fmtShort(limit)}</b></div>
+    ${progress(used, limit)}
+    <small class="${over ? 'exp' : 'muted'}">${over ? L('home.budgetOver', {x: fmtShort(used - limit)}) : L('home.budgetLeft', {x: fmtShort(limit - used), d: daysLeft})}</small></button>`;
+}
+
 function renderHome(v) {
   const wallets = live('wallets');
   const total = wallets.reduce((s, w) => s + walletBalance(w.id), 0);
@@ -360,6 +374,7 @@ function renderHome(v) {
     <div class="tile in"><div class="tico">${svg('arrowIn')}</div><div class="muted">${L('income')}</div><div class="v">${fmtShort(inc)}</div>${delta(pctChange(inc, prev.inc))}</div>
     <div class="tile out"><div class="tico">${svg('arrowOut')}</div><div class="muted">${L('expenses')}</div><div class="v">${fmtShort(exp)}</div>${delta(pctChange(exp, prev.exp))}</div>
   </div>
+  ${budgetCard(exp)}
   <div class="shortcuts">
     ${[['groups', '👥', L('plans.groups'), L('plans.groupsHint')],
        ['recurring', '🔁', L('plans.recurring'), S.recurring.length ? L('rec.count', {n: S.recurring.length}) : '–'],

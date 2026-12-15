@@ -428,3 +428,13 @@ input.money { font-size: 30px; font-weight: 800; text-align: center; letter-spac
 .navrow .nt small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 .navrow .chev { color: var(--muted); font-size: 22px; line-height: 1; }
 .navrow:active { background: var(--card-2); }
+
+/* Home budget card */
+.card.bcard { display: block; width: 100%; text-align: left; border: 0; font: inherit; color: var(--text); padding: 14px; cursor: pointer; }
+.card.bcard .bar { margin: 8px 0 6px; }
+.card.bcard small { font-size: 12.5px; font-weight: 600; }
+.card.bcard small.exp { color: var(--exp); }
+.card.bcard.set { display: flex; align-items: center; gap: 10px; }
+.card.bcard.set svg { width: 22px; height: 22px; color: var(--pri); fill: none; stroke: currentColor; stroke-width: 2; }
+.card.bcard.set b { flex: 1; }
+.card.bcard .chev { color: var(--muted); font-size: 22px; }
