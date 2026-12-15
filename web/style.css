@@ -438,3 +438,6 @@ input.money { font-size: 30px; font-weight: 800; text-align: center; letter-spac
 .card.bcard.set svg { width: 22px; height: 22px; color: var(--pri); fill: none; stroke: currentColor; stroke-width: 2; }
 .card.bcard.set b { flex: 1; }
 .card.bcard .chev { color: var(--muted); font-size: 22px; }
+
+/* Small icons in segmented controls (Quick / Manual, Reports / Budgets) */
+.seg button svg.si { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; stroke-width: 2.2; }

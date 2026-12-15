@@ -328,7 +328,7 @@ function budgetAlerts() {
 }
 const emptyState = (ill, text) => `<div class="empty"><span class="ill">${ill}</span>${text}</div>`;
 function segHtml(id, items, cur, attr) {
-  return `<div class="seg top" id="${id}">${items.map(([k, l]) => `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  return `<div class="seg top" id="${id}">${items.map(([k, l, ic]) => `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${ic ? svg(ic, 'si') : ''}${l}</button>`).join('')}</div>`;
 }
 
 /* ================= Tab: Home ================= */
@@ -513,7 +513,7 @@ function openMonthPicker() {
 
 /* ================= Tab: Insights (reports + budgets) ================= */
 function renderInsights(v) {
-  v.innerHTML = segHtml('insSeg', [['reports', L('ins.reports')], ['budgets', L('ins.budgets')]], insView, 'ins') + '<div id="insBody"></div>';
+  v.innerHTML = segHtml('insSeg', [['reports', L('ins.reports'), 'pie'], ['budgets', L('ins.budgets'), 'target']], insView, 'ins') + '<div id="insBody"></div>';
   $('insSeg').onclick = e => { const b = e.target.closest('[data-ins]'); if (b) { insView = b.dataset.ins; render(); } };
   if (insView === 'reports') renderReport($('insBody')); else renderBudget($('insBody'));
 }
@@ -923,8 +923,8 @@ function topCategories(limit = 8) {
 /** Switch between "Quick" (type / say / one tap) and "Manual" (the full form) at the top of the add sheet. */
 function modeSeg(cur) {
   return `<div class="seg qmode" id="qMode">
-    <button type="button" data-qm="quick" class="${cur === 'quick' ? 'on' : ''}">⚡ ${L('q.modeQuick')}</button>
-    <button type="button" data-qm="manual" class="${cur === 'manual' ? 'on' : ''}">✏️ ${L('q.modeManual')}</button></div>`;
+    <button type="button" data-qm="quick" class="${cur === 'quick' ? 'on' : ''}">${svg('bolt', 'si')}${L('q.modeQuick')}</button>
+    <button type="button" data-qm="manual" class="${cur === 'manual' ? 'on' : ''}">${svg('pencil', 'si')}${L('q.modeManual')}</button></div>`;
 }
 function bindModeSeg() {
   $('qMode').onclick = e => {
