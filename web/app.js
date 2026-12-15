@@ -343,7 +343,7 @@ function budgetCard(monthExpense) {
   return `<button class="card bcard" data-goto="insights:budgets">
     <div class="row"><span class="muted" style="font-weight:600">${L('home.budget')}</span><b>${fmtShort(used)} / ${fmtShort(limit)}</b></div>
     ${progress(used, limit)}
-    <small class="${over ? 'exp' : 'muted'}">${over ? L('home.budgetOver', {x: fmtShort(used - limit)}) : L('home.budgetLeft', {x: fmtShort(limit - used), d: daysLeft})}</small></button>`;
+    <small class="${over ? 'exp' : 'muted'}">${over ? L('home.budgetOver', {x: fmtShort(used - limit)}) : (daysLeft ? L('home.budgetLeft', {x: fmtShort(limit - used), d: daysLeft}) : L('home.budgetLeftPast', {x: fmtShort(limit - used)}))}</small></button>`;
 }
 
 function renderHome(v) {

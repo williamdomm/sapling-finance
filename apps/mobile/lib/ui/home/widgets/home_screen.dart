@@ -283,7 +283,11 @@ class _BudgetCard extends StatelessWidget {
           MoneyBar(value: spent, max: limit),
           const SizedBox(height: 6),
           Text(
-            over ? l.homeBudgetOver(f.short(spent - limit)) : l.homeBudgetLeft(f.short(limit - spent), daysLeft),
+            over
+                ? l.homeBudgetOver(f.short(spent - limit))
+                : daysLeft > 0
+                    ? l.homeBudgetLeft(f.short(limit - spent), daysLeft)
+                    : l.homeBudgetLeftPast(f.short(limit - spent)),
             style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: over ? fin.expense : fin.muted),
           ),
         ]),
