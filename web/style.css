@@ -441,3 +441,9 @@ input.money { font-size: 30px; font-weight: 800; text-align: center; letter-spac
 
 /* Small icons in segmented controls (Quick / Manual, Reports / Budgets) */
 .seg button svg.si { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; stroke-width: 2.2; }
+
+/* Inbox: one-tap category chips; rows follow the finger when swiped */
+.ib-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.ib-chips .qchip { flex: none; padding: 6px 10px; font-size: 13px; }
+.ib-chips .qchip.on { border-color: var(--pri); background: var(--pri-soft); color: var(--pri); }
+#ibList .ib { touch-action: pan-y; transition: transform .18s, opacity .18s; }

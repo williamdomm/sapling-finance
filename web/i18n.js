@@ -111,7 +111,7 @@ window.I18N = {
     'home.budget': 'Budget this month', 'home.budgetLeft': '{x} left · {d} days to go', 'home.budgetOver': '{x} over budget', 'home.budgetSet': 'Set a monthly budget',
     'set.categories': 'Categories', 'lock.title': 'App lock', 'lock.sub': "Fingerprint, face or the phone's PIN when opening the app", 'lock.demo': 'App lock works in the Android app',
     'demo.hint': 'Demo with sample data – everything stays in this browser',
-    'ib.title': '📥 Bank inbox', 'ib.hint': 'Transactions detected from your bank. Check the category, then tap Add.', 'ib.addAll': 'Add all',
+    'ib.title': '📥 Bank inbox', 'ib.hint': 'Tap a category to add it, or swipe right to add and left to skip.', 'ib.skipped': 'Skipped', 'ib.addAll': 'Add all',
     'ib.paste': 'Paste a bank message', 'ib.read': 'Read message', 'ib.empty': 'All caught up!<br>New bank transactions will appear here.',
     'ib.none': 'No transaction found in this message', 'ib.shareNone': 'No transaction found in the shared text', 'ib.newN': '📥 {n} new transaction(s) from your bank',
     // quick add
@@ -220,7 +220,7 @@ window.I18N = {
     'home.budget': 'Ngân sách tháng này', 'home.budgetLeft': 'Còn {x} · {d} ngày nữa', 'home.budgetOver': 'Vượt {x}', 'home.budgetSet': 'Đặt ngân sách tháng',
     'set.categories': 'Danh mục', 'lock.title': 'Khóa app', 'lock.sub': 'Vân tay, khuôn mặt hoặc mã PIN của máy khi mở app', 'lock.demo': 'Khóa app có trong app Android',
     'demo.hint': 'Bản demo với dữ liệu mẫu – mọi thứ chỉ nằm trong trình duyệt này',
-    'ib.title': '📥 Hộp thư ngân hàng', 'ib.hint': 'Giao dịch phát hiện từ ngân hàng. Kiểm tra danh mục rồi bấm Thêm.', 'ib.addAll': 'Thêm tất cả',
+    'ib.title': '📥 Hộp thư ngân hàng', 'ib.hint': 'Chạm một danh mục để thêm, hoặc vuốt phải để thêm, vuốt trái để bỏ qua.', 'ib.skipped': 'Đã bỏ qua', 'ib.addAll': 'Thêm tất cả',
     'ib.paste': 'Dán tin nhắn ngân hàng', 'ib.read': 'Đọc tin nhắn', 'ib.empty': 'Đã xử lý hết!<br>Giao dịch mới từ ngân hàng sẽ hiện ở đây.',
     'ib.none': 'Không tìm thấy giao dịch trong tin nhắn này', 'ib.shareNone': 'Không tìm thấy giao dịch trong nội dung được chia sẻ', 'ib.newN': '📥 {n} giao dịch mới từ ngân hàng',
     'q.title': 'Thêm giao dịch', 'q.modeQuick': 'Nhanh', 'q.modeManual': 'Nhập tay', 'q.hintNoVoice': 'Gõ khoản chi – số tiền như 45k, 1tr2 · ngày như hôm qua · ví như tiền mặt.', 'q.ph': 'lunch 65k, grab 30k yesterday…', 'q.hint': 'Gõ hoặc bấm 🎤 để nói khoản chi – số tiền như 45k, 1tr2 · ngày như hôm qua · ví như tiền mặt.',

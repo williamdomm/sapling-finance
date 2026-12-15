@@ -748,10 +748,21 @@ function removeInbox(id) {
 }
 function inboxConfirm(id) {
   const it = S.inbox.find(i => i.id === id); if (!it) return;
-  upsert('transactions', {type: it.type, amount: it.amount, categoryId: it.categoryId, walletId: it.walletId, toWalletId: '', date: it.date, note: it.note, createdAt: stamp()}, 't');
+  const t = upsert('transactions', {type: it.type, amount: it.amount, categoryId: it.categoryId, walletId: it.walletId, toWalletId: '', date: it.date, note: it.note, createdAt: stamp()}, 't');
   removeInbox(id);
+  return t;
 }
-function draftRow(it, attr, actions) {
+/** Up to 4 category chips for a draft: its guess first, then the most used ones (same rule as the app). */
+function inboxChips(it) {
+  if (it.type === 'transfer') return '';
+  const used = {}; live('transactions').forEach(t => { if (t.type === it.type) used[t.categoryId] = (used[t.categoryId] || 0) + 1; });
+  const other = c => c.id.startsWith('c_other');
+  const cats = live('categories').filter(c => c.type === it.type).sort((a, b) => (used[b.id] || 0) - (used[a.id] || 0));
+  const out = [catOf(it.categoryId), ...cats.filter(c => c.id !== it.categoryId && !other(c)), ...cats.filter(c => c.id !== it.categoryId && other(c))]
+    .filter(c => c.id).slice(0, 4);
+  return `<div class="ib-chips">${out.map(c => `<button class="qchip ${c.id === it.categoryId ? 'on' : ''}" data-ibx="cat" data-ibcat="${esc(c.id)}">${esc(c.icon)} ${esc(seedName(c))}</button>`).join('')}</div>`;
+}
+function draftRow(it, attr, actions, extra = '') {
   const c = it.type === 'transfer' ? {icon: '🔁', color: '#3b82f6', name: L('transfer')} : catOf(it.categoryId);
   const where = it.type === 'transfer' ? walletName(it.walletId) + ' → ' + walletName(it.toWalletId) : walletName(it.walletId);
   const catLabel = it.type === 'transfer' || it.categoryId ? c.name : L('q.chooseCat');
@@ -759,12 +770,22 @@ function draftRow(it, attr, actions) {
     <div class="tx" style="cursor:default"><div class="ico" style="background:${safeColor(c.color)}1f">${esc(c.icon)}</div>
       <div class="mid"><div class="name">${esc(it.note || c.name)}</div><div class="sub">${esc(catLabel)} · ${esc(where)} · ${fmtDate(it.date)}</div></div>
       <div class="amt ${it.type === 'income' ? 'inc' : it.type === 'transfer' ? 'tr' : ''}">${it.type === 'income' ? '+' : it.type === 'transfer' ? '' : '−'}${fmt(it.amount)}</div></div>
-    <div class="ib-act">${actions}</div></div>`;
+    ${extra}<div class="ib-act">${actions}</div></div>`;
 }
 function openInbox() {
+  const back = it => { S.inbox.unshift(it); S.inboxSeen = S.inboxSeen.filter(x => x !== it.id); };
+  const add = (it, categoryId) => {
+    if (categoryId) it.categoryId = categoryId;
+    const t = inboxConfirm(it.id);
+    persist(); draw(); render();
+    toast(L('tx.added'), null, {label: L('undo'), fn: () => { if (t) softDelete('transactions', t.id); back(it); persist(); render(); if (modalOpen() && $('ibList')) draw(); }});
+  };
+  const skip = it => { removeInbox(it.id); persist(); draw(); render();
+    toast(L('ib.skipped'), null, {label: L('undo'), fn: () => { back(it); persist(); render(); if (modalOpen() && $('ibList')) draw(); }}); };
   const draw = () => {
     $('ibList').innerHTML = S.inbox.length ? S.inbox.map(it => draftRow(it, `data-ib="${esc(it.id)}"`,
-      `<button class="btn sm" data-ibx="skip">${L('skip')}</button><button class="btn sm" data-ibx="edit">${L('edit')}</button><button class="btn sm pri" data-ibx="add">${L('add')}</button>`)).join('')
+      `<button class="btn sm" data-ibx="skip">${L('skip')}</button><button class="btn sm" data-ibx="edit">${L('edit')}</button><button class="btn sm pri" data-ibx="add">${L('add')}</button>`,
+      inboxChips(it))).join('')
       : emptyState('📭', L('ib.empty'));
     $('ibAll').classList.toggle('hidden', S.inbox.length < 2);
   };
@@ -786,10 +807,26 @@ function openInbox() {
   $('ibList').onclick = e => {
     const b = e.target.closest('[data-ibx]'); if (!b) return;
     const id = b.closest('[data-ib]').dataset.ib, it = S.inbox.find(i => i.id === id); if (!it) return;
-    if (b.dataset.ibx === 'skip') { removeInbox(id); persist(); draw(); render(); }
-    else if (b.dataset.ibx === 'add') { inboxConfirm(id); persist(); draw(); render(); setSyncUI(); scheduleSync(); toast(L('tx.added')); }
+    if (b.dataset.ibx === 'skip') skip(it);
+    else if (b.dataset.ibx === 'add') add(it);
+    else if (b.dataset.ibx === 'cat') add(it, b.dataset.ibcat);
     else openTxForm(null, null, it);
   };
+  // Swipe a draft right to add it, left to skip it (as in the app).
+  let sx = 0, sy = 0, row = null;
+  $('ibList').addEventListener('pointerdown', e => { row = e.target.closest('[data-ib]'); sx = e.clientX; sy = e.clientY; });
+  $('ibList').addEventListener('pointermove', e => {
+    if (!row) return; const dx = e.clientX - sx;
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(e.clientY - sy)) { row.style.transform = `translateX(${dx}px)`; row.style.opacity = 1 - Math.min(.6, Math.abs(dx) / 300); }
+  });
+  const end = e => {
+    if (!row) return; const r = row, dx = e.clientX - sx; row = null;
+    r.style.transform = ''; r.style.opacity = '';
+    if (Math.abs(dx) < 90) return;
+    const it = S.inbox.find(i => i.id === r.dataset.ib); if (it) dx > 0 ? add(it) : skip(it);
+  };
+  $('ibList').addEventListener('pointerup', end);
+  $('ibList').addEventListener('pointercancel', () => { if (row) { row.style.transform = ''; row.style.opacity = ''; row = null; } });
 }
 
 /* Android app: bank notifications + on-device AI */
