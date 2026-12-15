@@ -48,7 +48,7 @@ A personal finance app (income/expense by category, wallets, budgets, reports, c
 
 - `web/` – the app itself: a dependency-free PWA (plain HTML/CSS/JS, no bundler).
   - `index.html` – shell; inline script applies the saved theme (`localStorage['pf-theme']`) before first paint; `#boot` launch overlay hidden after the first render.
-  - `app.js` – all app logic (state, rendering, forms, quick add, bubble, native bridge); local only – the Apps Script sync and online AI were removed.
+  - `app.js` – all app logic (state, rendering, forms, quick add, inbox, settings sheets, native bridge); local only – the Apps Script sync and online AI were removed.
   - `i18n.js` – `window.I18N = {en, vi}` strings + `SEED_NAMES`. UI is bilingual; `L(key, vars)` looks up strings.
   - `bank-parser.js` – offline rule-based parser for Vietnamese bank / e-wallet notifications.
   - `quick-parser.js` – offline natural-language parser for quick add ("phở 45k tiền mặt hôm qua").
@@ -71,7 +71,8 @@ A personal finance app (income/expense by category, wallets, budgets, reports, c
 - Default wallet is **Bank** (`w_bank`) everywhere a wallet is chosen.
 - Quick add: local parser first; if confidence isn't high and AI is on → Gemini Nano on device (v2: then the `parse_quick_add` function for signed-in users); preview before saving; Undo on toasts.
 - Add sheet has **Quick / Manual** modes (remembered in `S.prefs.quickMode`); typed text carries over to the form.
-- Floating draggable "+" bubble: dimmed (opacity .4) unless pressed/dragged, snaps to the nearest side edge (kept 14px from the edge to avoid the Android back-swipe zone), position saved in `S.prefs.bubblePos`; tap = add sheet, hold = voice.
+- One add button: the square "+" in the docked bottom bar (the floating bubble was removed in the app and the demo); tap = add sheet, hold = voice.
+- The demo mirrors the v2 screens: Home budget card and shortcut tiles, settings as one list whose rows open sheets, inbox category chips + swipe (right = add, left = skip), Undo toasts at the bottom and plain ones at the top. Keep it in step when the app's UI changes.
 - Theme: `S.prefs.theme` = `auto` (dark 18:00–06:00) | `light` | `dark`; sun/moon switch + "switch automatically by time".
 - Back gesture: native → `@capacitor/app` backButton; web → history API (one extra state above the start page). Order: close sheet → go Home → minimize/leave.
 - Bottom sheets close by drag-down (`initSheetDrag`), backdrop tap or back.
