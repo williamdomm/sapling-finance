@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Try the live demo
+    url: https://williamdomm.github.io/sapling-finance/
+    about: The app with sample data, in your browser.
